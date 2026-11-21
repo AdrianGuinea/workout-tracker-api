@@ -229,6 +229,37 @@ class WorkoutApiIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void dateRangeFilterWorksAndRejectsReversedRange() throws Exception {
+        String token = newUserToken();
+        createWorkout(token, "Today", "YOGA");
+        String today = LocalDate.now().toString();
+        String yesterday = LocalDate.now().minusDays(1).toString();
+
+        mvc.perform(get("/api/workouts?from=" + today + "&to=" + today).header("Authorization", bearer(token)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)));
+        mvc.perform(get("/api/workouts?to=" + yesterday).header("Authorization", bearer(token)))
+                .andExpect(jsonPath("$.content", hasSize(0)));
+
+        mvc.perform(get("/api/workouts?from=" + today + "&to=" + yesterday).header("Authorization", bearer(token)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.dateRangeValid").value("'from' must be on or before 'to'"));
+    }
+
+    @Test
+    void tokenOfDeletedUserCannotCreateWorkouts() throws Exception {
+        String name = uniqueName();
+        register(name).andExpect(status().isCreated());
+        String token = tokenFor(login(name, "StrongPass123"));
+        userRepository.delete(userRepository.findByUsername(name).orElseThrow());
+
+        mvc.perform(post("/api/workouts").header("Authorization", bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON).content(workoutJson("Ghost", "OTHER", 10)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("User account no longer exists"));
+    }
+
     // ---------- roles ----------
 
     @Test
@@ -241,8 +272,10 @@ class WorkoutApiIntegrationTest {
                 .andExpect(jsonPath("$.status").value(403));
 
         String admin = tokenFor(login("admin", "AdminPass123"));
-        mvc.perform(get("/api/admin/workouts?size=100").header("Authorization", bearer(admin)))
-                .andExpect(status().isOk());
+        mvc.perform(get("/api/admin/workouts?type=SWIMMING&size=100").header("Authorization", bearer(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[?(@.id == " + id + ")].ownerUsername").isNotEmpty())
+                .andExpect(jsonPath("$.content[?(@.id == " + id + ")].name").value("Swim"));
         mvc.perform(delete("/api/admin/workouts/" + id).header("Authorization", bearer(admin)))
                 .andExpect(status().isNoContent());
         mvc.perform(get("/api/workouts/" + id).header("Authorization", bearer(user)))

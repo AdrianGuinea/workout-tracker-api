@@ -1,6 +1,7 @@
 package com.workouttracker.dto;
 
 import com.workouttracker.model.WorkoutType;
+import jakarta.validation.constraints.AssertTrue;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
@@ -15,4 +16,10 @@ public record WorkoutFilter(
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
 ) {
+
+    /** Reported as the "dateRangeValid" field error when it fails. */
+    @AssertTrue(message = "'from' must be on or before 'to'")
+    public boolean isDateRangeValid() {
+        return from == null || to == null || !from.isAfter(to);
+    }
 }

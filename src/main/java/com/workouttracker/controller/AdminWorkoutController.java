@@ -1,9 +1,11 @@
 package com.workouttracker.controller;
 
+import com.workouttracker.dto.AdminWorkoutResponse;
 import com.workouttracker.dto.WorkoutFilter;
-import com.workouttracker.dto.WorkoutResponse;
 import com.workouttracker.service.WorkoutService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -26,9 +28,9 @@ public class AdminWorkoutController {
     }
 
     @GetMapping
-    public Page<WorkoutResponse> listAll(WorkoutFilter filter,
+    public Page<AdminWorkoutResponse> listAll(@ParameterObject @Valid WorkoutFilter filter,
                                          @PageableDefault(sort = "workoutDate", direction = Sort.Direction.DESC)
-                                         Pageable pageable) {
+                                         @ParameterObject Pageable pageable) {
         return workoutService.listAll(filter, pageable);
     }
 

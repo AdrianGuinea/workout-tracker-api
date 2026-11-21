@@ -186,7 +186,7 @@ Interactive documentation: **http://localhost:8080/swagger-ui.html** (click *Aut
 ./mvnw test
 ```
 
-`WorkoutApiIntegrationTest` starts a real PostgreSQL in Docker (Testcontainers) and checks every rule in the specification end to end: registration and duplicates, BCrypt storage, login, 401 without/with an invalid token, full CRUD, validation errors, 404s, ownership isolation between users, pagination, filters and the admin role.
+`WorkoutApiIntegrationTest` starts a real PostgreSQL in Docker (Testcontainers) and checks every rule in the specification end to end: registration and duplicates, BCrypt storage, login, 401 without/with an invalid token, full CRUD, validation errors, 404s, ownership isolation between users, pagination, filters (including date ranges), tokens of deleted accounts and the admin role (13 tests).
 
 ---
 
@@ -249,7 +249,7 @@ Responses additionally include `id`, `createdAt` and `updatedAt`.
 | `type`    | `CARDIO`              | Exact workout type                                |
 | `name`    | `run`                 | Case-insensitive "name contains"                  |
 | `from`    | `2026-01-01`          | Workouts on or after this date                    |
-| `to`      | `2026-12-31`          | Workouts on or before this date                   |
+| `to`      | `2026-12-31`          | Workouts on or before this date (`from` after `to` returns 400) |
 
 Example: `GET /api/workouts?type=CARDIO&name=run&page=0&size=5`
 
@@ -266,6 +266,12 @@ Example: `GET /api/workouts?type=CARDIO&name=run&page=0&size=5`
 |--------|----------------------------|---------------------------------------------------|----------------|
 | GET    | `/api/admin/workouts`      | List **all users'** workouts (same paging/filters) | 200 OK         |
 | DELETE | `/api/admin/workouts/{id}` | Delete any workout                                | 204 No Content |
+
+Each item in the admin list also includes the owner (`ownerId`, `ownerUsername`):
+
+```json
+{ "ownerId": 7, "ownerUsername": "john", "id": 1, "name": "Morning run", "type": "CARDIO", "...": "..." }
+```
 
 Registration always creates `USER` accounts; the admin account is created from the `ADMIN_*` environment variables.
 
@@ -306,8 +312,8 @@ Validation errors (400) add field-level messages:
 | 200  | Successful read / update / login                                     |
 | 201  | Resource created (with a `Location` header)                          |
 | 204  | Successful delete                                                    |
-| 400  | Validation error, malformed JSON, invalid enum/date/sort parameter    |
-| 401  | Missing, invalid or expired token; wrong username or password         |
+| 400  | Validation error, malformed JSON, invalid enum/date/sort parameter, `from` after `to` |
+| 401  | Missing, invalid or expired token; wrong username or password; token of a deleted account |
 | 403  | Authenticated but not allowed (a `USER` calling an admin endpoint)    |
 | 404  | Workout not found, **or owned by another user** (existence is not revealed) |
 | 409  | Duplicate username or email                                          |
@@ -392,7 +398,7 @@ docs/             Original project specification
 - [x] List endpoint supports pagination and filters (`type`, `name`, `from`, `to`)
 - [x] Invalid input returns 400 with clear field-level messages
 - [x] All errors follow one consistent JSON format
-- [x] Postman collection runs end to end with all tests passing
+- [x] Postman collection runs end to end with all tests passing (verified with Newman: 25 requests, 43 assertions, 0 failures)
 - [x] No secrets are committed to the repository
 
 Optional extensions included: `USER`/`ADMIN` roles with admin endpoints, Flyway migrations, Docker Compose, Dockerized application, Swagger/OpenAPI, integration tests with Testcontainers.

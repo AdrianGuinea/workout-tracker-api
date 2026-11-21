@@ -6,6 +6,7 @@ import com.workouttracker.dto.WorkoutResponse;
 import com.workouttracker.service.WorkoutService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -41,9 +42,9 @@ public class WorkoutController {
     /** Supports ?page=&size=&sort=field,dir plus the filters in {@link WorkoutFilter}. */
     @GetMapping
     public Page<WorkoutResponse> list(@AuthenticationPrincipal Jwt jwt,
-                                      WorkoutFilter filter,
+                                      @ParameterObject @Valid WorkoutFilter filter,
                                       @PageableDefault(sort = "workoutDate", direction = Sort.Direction.DESC)
-                                      Pageable pageable) {
+                                      @ParameterObject Pageable pageable) {
         return workoutService.list(userId(jwt), filter, pageable);
     }
 

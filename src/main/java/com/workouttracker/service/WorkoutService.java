@@ -1,9 +1,11 @@
 package com.workouttracker.service;
 
+import com.workouttracker.dto.AdminWorkoutResponse;
 import com.workouttracker.dto.WorkoutFilter;
 import com.workouttracker.dto.WorkoutRequest;
 import com.workouttracker.dto.WorkoutResponse;
 import com.workouttracker.exception.ResourceNotFoundException;
+import com.workouttracker.model.User;
 import com.workouttracker.model.Workout;
 import com.workouttracker.repository.UserRepository;
 import com.workouttracker.repository.WorkoutRepository;
@@ -11,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,7 +39,10 @@ public class WorkoutService {
     }
 
     public WorkoutResponse create(Long userId, WorkoutRequest request) {
-        Workout workout = new Workout(userRepository.getReferenceById(userId));
+        // A token can outlive its user (account deleted); reject it instead of failing on the foreign key.
+        User owner = userRepository.findById(userId)
+                .orElseThrow(() -> new InsufficientAuthenticationException("User account no longer exists"));
+        Workout workout = new Workout(owner);
         apply(workout, request);
         Workout saved = workoutRepository.save(workout);
         log.info("User {} created workout {}", userId, saved.getId());
@@ -68,8 +74,8 @@ public class WorkoutService {
     // --- Admin operations (authorization is enforced in AdminWorkoutController) ---
 
     @Transactional(readOnly = true)
-    public Page<WorkoutResponse> listAll(WorkoutFilter filter, Pageable pageable) {
-        return workoutRepository.findAll(matching(null, filter), pageable).map(WorkoutResponse::from);
+    public Page<AdminWorkoutResponse> listAll(WorkoutFilter filter, Pageable pageable) {
+        return workoutRepository.findAll(matching(null, filter), pageable).map(AdminWorkoutResponse::from);
     }
 
     public void deleteAny(Long id) {
