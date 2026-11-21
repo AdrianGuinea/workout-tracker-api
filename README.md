@@ -3,7 +3,7 @@
 A backend-only CRUD REST API built with **Java 21 + Spring Boot 3.5**, backed by **PostgreSQL** and secured with **JWT** authentication.
 Each registered user keeps a private log of their workouts: they can create, read, update, delete, page through and filter their own records, and nobody else can see them.
 
-> Project specification: [`docs/Java_CRUD_project_description.pdf`](docs/Java_CRUD_project_description.pdf)
+> Built for the *Java CRUD project* course assignment: a backend-only CRUD REST API with authentication.
 
 ---
 
@@ -371,7 +371,6 @@ src/main/resources
 └── db/migration/V1__create_users_and_workouts.sql
 src/test/java/com/workouttracker/WorkoutApiIntegrationTest.java
 postman/          Postman collection + environment
-docs/             Original project specification
 ```
 
 ### Security design notes
@@ -402,3 +401,9 @@ docs/             Original project specification
 - [x] No secrets are committed to the repository
 
 Optional extensions included: `USER`/`ADMIN` roles with admin endpoints, Flyway migrations, Docker Compose, Dockerized application, Swagger/OpenAPI, integration tests with Testcontainers.
+
+---
+
+## 12. License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
