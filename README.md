@@ -5,7 +5,7 @@ Each user can only see and change their own workouts.
 
 ## Topic
 
-I picked fitness because it's something I would actually use to keep track of my training.
+I go to the gym and log my sets on my phone, so I used this uni project to learn how apps like that work on the inside.
 The main resource is `Workout`. Every workout belongs to the user who created it.
 
 ## Data model
