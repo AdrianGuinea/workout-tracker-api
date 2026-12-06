@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Locale;
 
-/** Used only at login: accepts either the username or the email address. */
+// login with username or email
 @Service
 public class AppUserDetailsService implements UserDetailsService {
 

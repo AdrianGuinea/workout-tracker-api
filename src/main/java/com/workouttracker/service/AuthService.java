@@ -53,7 +53,6 @@ public class AuthService {
         return UserResponse.from(user);
     }
 
-    /** Throws BadCredentialsException (mapped to 401) when the login or password is wrong. */
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
         Authentication authentication = authenticationManager.authenticate(

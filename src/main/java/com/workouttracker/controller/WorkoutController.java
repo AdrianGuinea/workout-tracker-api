@@ -39,7 +39,6 @@ public class WorkoutController {
         return ResponseEntity.created(location).body(created);
     }
 
-    /** Supports ?page=&size=&sort=field,dir plus the filters in {@link WorkoutFilter}. */
     @GetMapping
     public Page<WorkoutResponse> list(@AuthenticationPrincipal Jwt jwt,
                                       @ParameterObject @Valid WorkoutFilter filter,
@@ -65,7 +64,7 @@ public class WorkoutController {
         return ResponseEntity.noContent().build();
     }
 
-    /** The token subject is the user id (see JwtService). */
+    // the user id is stored in the token
     private static Long userId(Jwt jwt) {
         return Long.valueOf(jwt.getSubject());
     }

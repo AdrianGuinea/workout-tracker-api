@@ -1,6 +1,7 @@
 package com.workouttracker;
 
 import com.jayway.jsonpath.JsonPath;
+import com.workouttracker.config.AdminInitializer;
 import com.workouttracker.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,6 +9,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -23,10 +25,7 @@ import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/**
- * End-to-end tests against a real PostgreSQL (Docker required), covering every rule in the
- * project specification: auth, CRUD, ownership, pagination/filtering, validation and error format.
- */
+// integration tests, need Docker for PostgreSQL
 @SpringBootTest(properties = {
         "app.jwt.secret=test-secret-that-is-at-least-32-characters-long",
         "app.admin.username=admin",
@@ -47,7 +46,10 @@ class WorkoutApiIntegrationTest {
     @Autowired
     private UserRepository userRepository;
 
-    // ---------- auth ----------
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    // auth
 
     @Test
     void registerReturns201AndNeverExposesPassword() throws Exception {
@@ -87,6 +89,28 @@ class WorkoutApiIntegrationTest {
     }
 
     @Test
+    void passwordOver72BytesReturns400() throws Exception {
+        String password = "a1" + "ñ".repeat(40); // 42 characters, 82 bytes
+        mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"%s\",\"email\":\"%s@example.com\",\"password\":\"%s\"}"
+                                .formatted(uniqueName(), uniqueName(), password)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.passwordWithinBcryptLimit").value("Password must be at most 72 bytes"));
+    }
+
+    @Test
+    void adminInitializerSkipsEmailAlreadyInUse() throws Exception {
+        String name = uniqueName();
+        register(name).andExpect(status().isCreated());
+        String adminName = uniqueName();
+
+        new AdminInitializer(userRepository, passwordEncoder, adminName, name + "@example.com", "AdminPass123")
+                .run(null);
+
+        assertThat(userRepository.existsByUsername(adminName)).isFalse();
+    }
+
+    @Test
     void loginWorksWithUsernameOrEmailAndRejectsBadPassword() throws Exception {
         String name = uniqueName();
         register(name);
@@ -113,7 +137,7 @@ class WorkoutApiIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Invalid or expired token"));
     }
 
-    // ---------- CRUD ----------
+    // CRUD
 
     @Test
     void fullCrudLifecycle() throws Exception {
@@ -260,7 +284,7 @@ class WorkoutApiIntegrationTest {
                 .andExpect(jsonPath("$.message").value("User account no longer exists"));
     }
 
-    // ---------- roles ----------
+    // roles
 
     @Test
     void adminEndpointsAreForbiddenForUsersAndWorkForAdmins() throws Exception {
@@ -282,7 +306,7 @@ class WorkoutApiIntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
-    // ---------- helpers ----------
+    // helpers
 
     private static String uniqueName() {
         return "user_" + UUID.randomUUID().toString().substring(0, 8);

@@ -19,10 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static com.workouttracker.repository.WorkoutSpecifications.matching;
 
-/**
- * All user-facing operations take the caller's id and only ever touch that user's records.
- * A record owned by someone else is reported as 404, so its existence is never revealed.
- */
+// users can only access their own workouts
 @Service
 @Transactional
 public class WorkoutService {
@@ -39,7 +36,7 @@ public class WorkoutService {
     }
 
     public WorkoutResponse create(Long userId, WorkoutRequest request) {
-        // A token can outlive its user (account deleted); reject it instead of failing on the foreign key.
+        // the user could be deleted after getting the token
         User owner = userRepository.findById(userId)
                 .orElseThrow(() -> new InsufficientAuthenticationException("User account no longer exists"));
         Workout workout = new Workout(owner);
@@ -62,7 +59,7 @@ public class WorkoutService {
     public WorkoutResponse update(Long userId, Long id, WorkoutRequest request) {
         Workout workout = findOwned(userId, id);
         apply(workout, request);
-        // Flush now so @UpdateTimestamp is applied before the response is built.
+        // flush so updatedAt is filled in
         return WorkoutResponse.from(workoutRepository.saveAndFlush(workout));
     }
 
@@ -71,7 +68,7 @@ public class WorkoutService {
         log.info("User {} deleted workout {}", userId, id);
     }
 
-    // --- Admin operations (authorization is enforced in AdminWorkoutController) ---
+    // admin
 
     @Transactional(readOnly = true)
     public Page<AdminWorkoutResponse> listAll(WorkoutFilter filter, Pageable pageable) {

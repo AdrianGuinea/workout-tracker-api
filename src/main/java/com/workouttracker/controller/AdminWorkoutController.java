@@ -14,7 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-/** ADMIN only: view every user's workouts and delete any record. */
+// only for ADMIN users
 @RestController
 @RequestMapping("/api/admin/workouts")
 @PreAuthorize("hasRole('ADMIN')")

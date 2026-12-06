@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.util.List;
 
-/** Issues signed HS256 tokens. Verification is done by Spring's Bearer token filter (see SecurityConfig). */
 @Service
 public class JwtService {
 

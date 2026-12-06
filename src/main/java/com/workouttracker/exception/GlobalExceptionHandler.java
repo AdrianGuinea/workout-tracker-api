@@ -36,7 +36,6 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, ex.getMessage(), request);
     }
 
-    /** Covers @Valid request bodies (MethodArgumentNotValidException) and query-parameter binding. */
     @ExceptionHandler(BindException.class)
     public ResponseEntity<ApiError> handleValidation(BindException ex, HttpServletRequest request) {
         Map<String, String> errors = new LinkedHashMap<>();
@@ -62,7 +61,7 @@ public class GlobalExceptionHandler {
                 "Invalid value '" + ex.getValue() + "' for parameter '" + ex.getName() + "'", request);
     }
 
-    /** Thrown when ?sort= names a property that does not exist. */
+    // wrong field in ?sort=
     @ExceptionHandler(PropertyReferenceException.class)
     public ResponseEntity<ApiError> handleBadSort(PropertyReferenceException ex, HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, "Invalid sort property '" + ex.getPropertyName() + "'", request);
@@ -74,13 +73,12 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.UNAUTHORIZED, message, request);
     }
 
-    /** Raised by @PreAuthorize inside controllers (e.g. a USER calling an ADMIN endpoint). */
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiError> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
         return build(HttpStatus.FORBIDDEN, "You do not have permission to access this resource", request);
     }
 
-    /** Safety net for a unique constraint hit by a concurrent request after our explicit checks. */
+    // duplicate value in the database
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> handleIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
         log.warn("Data integrity violation on {}: {}", request.getRequestURI(), ex.getMostSpecificCause().getMessage());
@@ -89,7 +87,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest request) {
-        // Spring MVC's own exceptions (404 no route, 405 wrong method, 415, missing parameter, ...) carry a status.
+        // spring errors like 404 or 405 already have a status
         if (ex instanceof ErrorResponse errorResponse) {
             HttpStatus status = HttpStatus.valueOf(errorResponse.getStatusCode().value());
             String detail = errorResponse.getBody().getDetail();

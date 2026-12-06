@@ -5,7 +5,6 @@ import jakarta.validation.constraints.*;
 
 import java.time.LocalDate;
 
-/** Used for both create (POST) and full update (PUT). */
 public record WorkoutRequest(
         @NotBlank(message = "Name is required")
         @Size(max = 100, message = "Name must be at most 100 characters")

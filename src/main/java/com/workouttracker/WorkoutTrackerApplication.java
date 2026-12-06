@@ -13,7 +13,7 @@ import static org.springframework.data.web.config.EnableSpringDataWebSupport.Pag
 
 @SpringBootApplication
 @ConfigurationPropertiesScan
-// Serializes Page<T> as a stable {content, page:{...}} JSON shape.
+// JSON format for pages
 @EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO)
 @OpenAPIDefinition(info = @Info(title = "Workout Tracker API", version = "1.0.0",
         description = "CRUD REST API with JWT authentication for tracking personal workouts"))

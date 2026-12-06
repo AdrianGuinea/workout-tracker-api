@@ -21,7 +21,7 @@ public class User {
     @Column(nullable = false, unique = true, length = 100)
     private String email;
 
-    /** BCrypt hash, never the plain password. */
+    // bcrypt hash
     @Column(nullable = false)
     private String password;
 
@@ -33,7 +33,6 @@ public class User {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    // Inverse side of the relationship; lazy, so it is only loaded if accessed.
     @OneToMany(mappedBy = "user")
     private List<Workout> workouts = new ArrayList<>();
 

@@ -38,7 +38,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JsonSecurityErrorHandler errorHandler)
             throws Exception {
         http
-                .csrf(AbstractHttpConfigurer::disable) // stateless JWT API, no cookies
+                .csrf(AbstractHttpConfigurer::disable) // no cookies, the token goes in a header
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
@@ -72,13 +72,12 @@ public class SecurityConfig {
         return new NimbusJwtEncoder(new ImmutableSecret<>(secretKey(properties)));
     }
 
-    /** Verifies signature and expiry of every incoming Bearer token. */
     @Bean
     public JwtDecoder jwtDecoder(JwtProperties properties) {
         return NimbusJwtDecoder.withSecretKey(secretKey(properties)).macAlgorithm(MacAlgorithm.HS256).build();
     }
 
-    /** Maps the "roles" claim (e.g. ["ADMIN"]) to Spring authorities (ROLE_ADMIN). */
+    // "roles" claim -> ROLE_ADMIN
     private JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
         authorities.setAuthoritiesClaimName(JwtService.ROLES_CLAIM);

@@ -12,11 +12,11 @@ import java.util.Optional;
 
 public interface WorkoutRepository extends JpaRepository<Workout, Long>, JpaSpecificationExecutor<Workout> {
 
-    /** Loads each owner in the same query, so the admin list does not run one extra query per row. */
+    // also loads the user (for the admin list)
     @Override
     @EntityGraph(attributePaths = "user")
     Page<Workout> findAll(Specification<Workout> spec, Pageable pageable);
 
-    /** Ownership-aware lookup: another user's record is indistinguishable from a missing one. */
+    // only finds it if it belongs to that user
     Optional<Workout> findByIdAndUserId(Long id, Long userId);
 }

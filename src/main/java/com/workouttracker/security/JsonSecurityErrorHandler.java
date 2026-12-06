@@ -16,10 +16,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
-/**
- * Writes 401/403 responses raised by the security filter chain (before any controller runs)
- * in the same JSON format as GlobalExceptionHandler.
- */
+// 401/403 from Spring Security, same JSON format
 @Component
 public class JsonSecurityErrorHandler implements AuthenticationEntryPoint, AccessDeniedHandler {
 

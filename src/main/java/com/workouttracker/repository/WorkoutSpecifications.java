@@ -14,11 +14,7 @@ public final class WorkoutSpecifications {
     private WorkoutSpecifications() {
     }
 
-    /**
-     * Builds the list query from optional filters.
-     *
-     * @param ownerId restricts results to one user; {@code null} means all users (admin only)
-     */
+    // ownerId = null means all users (admin)
     public static Specification<Workout> matching(Long ownerId, WorkoutFilter filter) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
@@ -42,7 +38,7 @@ public final class WorkoutSpecifications {
         };
     }
 
-    // Treat user input literally: "%" and "_" must not act as wildcards.
+    // escape % and _
     private static String escapeLike(String value) {
         return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }

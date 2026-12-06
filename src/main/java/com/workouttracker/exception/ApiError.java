@@ -6,10 +6,7 @@ import org.springframework.http.HttpStatus;
 import java.time.Instant;
 import java.util.Map;
 
-/**
- * The single JSON error format returned by every endpoint.
- * {@code errors} holds field-level validation messages and is omitted when empty.
- */
+// same error format for every endpoint
 public record ApiError(
         Instant timestamp,
         int status,

@@ -13,10 +13,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Locale;
 
-/**
- * Creates the ADMIN account from ADMIN_USERNAME / ADMIN_EMAIL / ADMIN_PASSWORD on startup.
- * Registration through the API always creates USER accounts, so this is the only way to get an admin.
- */
+// creates the admin user when the app starts
 @Component
 public class AdminInitializer implements ApplicationRunner {
 
@@ -50,7 +47,12 @@ public class AdminInitializer implements ApplicationRunner {
         if (userRepository.existsByUsername(username)) {
             return;
         }
-        userRepository.save(new User(username, email.toLowerCase(Locale.ROOT), passwordEncoder.encode(password), Role.ADMIN));
+        String normalizedEmail = email.toLowerCase(Locale.ROOT);
+        if (userRepository.existsByEmail(normalizedEmail)) {
+            log.warn("Admin account not created: email '{}' is already used by another user", normalizedEmail);
+            return;
+        }
+        userRepository.save(new User(username, normalizedEmail, passwordEncoder.encode(password), Role.ADMIN));
         log.info("Created admin account '{}'", username);
     }
 }
